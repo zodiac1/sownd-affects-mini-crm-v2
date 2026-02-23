@@ -1,7 +1,9 @@
 import { Router, Request, Response } from 'express';
+
 import { db } from '../db';
 import { person } from '../schema';
 import { sql } from 'drizzle-orm';
+import type { CreatePersonDto } from '../../../dtos/createPerson.dto';
 
 const router = Router();
 
@@ -84,7 +86,7 @@ router.put('/:id', async (req: Request, res: Response) => {
     notes,
     source,
     lastContactedAt
-  } = req.body;
+  }: CreatePersonDto = req.body;
 
   // Validate required fields
   if (!firstName || !lastName || !email || !status) {
@@ -147,7 +149,7 @@ router.post('/', async (req: Request, res: Response) => {
     notes,
     source,
     lastContactedAt
-  } = req.body;
+  }: CreatePersonDto = req.body;
 
   // Validate required fields
   if (!firstName || !lastName || !email || !status) {
