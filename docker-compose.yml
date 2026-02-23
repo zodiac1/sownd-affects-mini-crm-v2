@@ -13,13 +13,12 @@ services:
   backend:
     build: ./backend
     ports:
-      - "3001:3000"
+      - "3001:3001"
     environment:
       NODE_ENV: production
     volumes:
-      - ./backend:/app
-        - backend-data:/app/data
+      - backend-data:/app/data
     restart: unless-stopped
 
-  volumes:
-    backend-data:
+volumes:
+  backend-data:

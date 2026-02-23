@@ -8,10 +8,13 @@ RUN npm install --production
 
 COPY . ./
 
-EXPOSE 3000
+EXPOSE 3001
 RUN apk add --no-cache sqlite sqlite-dev
 
 # Ensure persistent SQLite data directory
 VOLUME ["/app/data"]
 
-CMD ["node", "src/index.js"]
+# Build TypeScript
+RUN npm install --omit=dev && npm run build
+
+CMD ["node", "dist/index.js"]
