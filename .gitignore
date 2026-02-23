@@ -51,8 +51,5 @@ package-lock.json
 yarn.lock
 pnpm-lock.yaml
 
-# Ignore docker
-*.dockerfile
-
 # Ignore other system files
 Thumbs.db
