@@ -53,7 +53,6 @@ pnpm-lock.yaml
 
 # Ignore docker
 *.dockerfile
-docker-compose.yml
 
 # Ignore other system files
 Thumbs.db
