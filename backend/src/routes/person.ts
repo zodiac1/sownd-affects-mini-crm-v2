@@ -19,15 +19,31 @@ router.get('/:id', async (req: Request, res: Response) => {
   }
 });
 
-// List people endpoint with pagination
+// List people endpoint with pagination and search
 router.get('/', async (req: Request, res: Response) => {
   const page = parseInt(req.query.page as string) || 1;
   const pageSize = parseInt(req.query.pageSize as string) || 10;
   const offset = (page - 1) * pageSize;
+  const q = (req.query.q as string)?.trim();
+  const sort = (req.query.sort as string)?.toLowerCase() === 'asc' ? 'asc' : 'desc';
   try {
-    const people = await db.select().from(person).limit(pageSize).offset(offset);
-    // Optionally, get total count for pagination
-    const [{ count }] = await db.select({ count: sql`count(*)` }).from(person);
+    let whereClause = undefined;
+    if (q) {
+      const like = `%${q}%`;
+      whereClause = sql`${person.firstName} LIKE ${like} OR ${person.lastName} LIKE ${like} OR ${person.email} LIKE ${like}`;
+    }
+    const people = await db
+      .select()
+      .from(person)
+      .where(whereClause)
+      .orderBy(sql.raw(`created_at ${sort}`))
+      .limit(pageSize)
+      .offset(offset);
+    const countResult = await db
+      .select({ count: sql`count(*)` })
+      .from(person)
+      .where(whereClause);
+    const count = countResult[0]?.count ?? 0;
     res.json({
       data: people,
       page,
