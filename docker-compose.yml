@@ -1,0 +1,21 @@
+version: '3.8'
+services:
+  nextjs:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+    volumes:
+      - ./frontend:/app
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    ports:
+      - "3001:3000"
+    environment:
+      NODE_ENV: production
+    volumes:
+      - ./backend:/app
+    restart: unless-stopped
