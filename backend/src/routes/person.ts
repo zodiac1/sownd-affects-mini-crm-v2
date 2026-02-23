@@ -5,6 +5,54 @@ import { sql } from 'drizzle-orm';
 
 const router = Router();
 
+// View person details endpoint
+router.get('/:id', async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    const result = await db.select().from(person).where(sql`${person.id} = ${Number(id)}`);
+    if (!result || result.length === 0) {
+      return res.status(404).json({ error: 'Person not found.' });
+    }
+    res.json(result[0]);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch person.' });
+  }
+});
+
+// List people endpoint with pagination
+router.get('/', async (req: Request, res: Response) => {
+  const page = parseInt(req.query.page as string) || 1;
+  const pageSize = parseInt(req.query.pageSize as string) || 10;
+  const offset = (page - 1) * pageSize;
+  try {
+    const people = await db.select().from(person).limit(pageSize).offset(offset);
+    // Optionally, get total count for pagination
+    const [{ count }] = await db.select({ count: sql`count(*)` }).from(person);
+    res.json({
+      data: people,
+      page,
+      pageSize,
+      total: Number(count)
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch people.' });
+  }
+});
+
+// Delete person endpoint
+router.delete('/:id', async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    const result = await db.delete(person).where(sql`${person.id} = ${Number(id)}`);
+    if (result.changes === 0) {
+      return res.status(404).json({ error: 'Person not found.' });
+    }
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to delete person.' });
+  }
+});
+
 // Edit person endpoint
 router.put('/:id', async (req: Request, res: Response) => {
   const { id } = req.params;
