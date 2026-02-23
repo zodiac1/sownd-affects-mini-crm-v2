@@ -20,5 +20,12 @@ services:
       - backend-data:/app/data
     restart: unless-stopped
 
+  sqlite:
+    image: nouchka/sqlite3
+    container_name: sqlite
+    volumes:
+      - backend-data:/data
+    restart: unless-stopped
+
 volumes:
   backend-data:

@@ -9,7 +9,6 @@ RUN npm install --production
 COPY . ./
 
 EXPOSE 3001
-RUN apk add --no-cache sqlite sqlite-dev
 
 # Ensure persistent SQLite data directory
 VOLUME ["/app/data"]
