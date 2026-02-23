@@ -1,8 +1,74 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../db';
 import { person } from '../schema';
+import { sql } from 'drizzle-orm';
 
 const router = Router();
+
+// Edit person endpoint
+router.put('/:id', async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const {
+    firstName,
+    lastName,
+    email,
+    status,
+    phone,
+    company,
+    roleTitle,
+    tags,
+    notes,
+    source,
+    lastContactedAt
+  } = req.body;
+
+  // Validate required fields
+  if (!firstName || !lastName || !email || !status) {
+    return res.status(400).json({ error: 'firstName, lastName, email, and status are required.' });
+  }
+
+  // Validate status and source enums
+  const validStatus = ['lead', 'active', 'churned'];
+  const validSource = ['referral', 'inbound', 'event', 'outbound', 'other'];
+  if (!validStatus.includes(status)) {
+    return res.status(400).json({ error: 'Invalid status value.' });
+  }
+  if (source && !validSource.includes(source)) {
+    return res.status(400).json({ error: 'Invalid source value.' });
+  }
+
+  // Validate email format (simple regex)
+  if (!/^\S+@\S+\.\S+$/.test(email)) {
+    return res.status(400).json({ error: 'Invalid email format.' });
+  }
+
+  try {
+    const result = await db.update(person)
+      .set({
+        firstName,
+        lastName,
+        email,
+        status,
+        phone,
+        company,
+        roleTitle,
+        tags: Array.isArray(tags) ? tags.join(',') : tags,
+        notes,
+        source,
+        lastContactedAt
+      })
+      .where(sql`${person.id} = ${Number(id)}`);
+    if (result.changes === 0) {
+      return res.status(404).json({ error: 'Person not found.' });
+    }
+    res.json({ success: true });
+  } catch (err: any) {
+    if (err && err.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+      return res.status(409).json({ error: 'Email must be unique.' });
+    }
+    res.status(500).json({ error: 'Failed to update person.' });
+  }
+});
 
 router.post('/', async (req: Request, res: Response) => {
   const {
