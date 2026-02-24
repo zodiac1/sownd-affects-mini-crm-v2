@@ -4,17 +4,20 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+COPY ./dtos ./dtos/
+
+WORKDIR /app/backend
+
+COPY ./backend/package.json ./backend/package-lock.json ./
 RUN npm install
 
-COPY . ./
+COPY ./backend ./
 
 EXPOSE 3001
 
 # Ensure persistent SQLite data directory
 VOLUME ["/app/data"]
 
-# Build TypeScript
-RUN npm install --omit=dev && npm run build
+RUN npm run build
 
 CMD ["node", "dist/index.js"]
