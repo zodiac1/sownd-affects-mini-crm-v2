@@ -19,8 +19,9 @@ services:
     environment:
       NODE_ENV: development
     volumes:
-      - backend-data:/app/data
+      - backend-data:/backend/data
     restart: unless-stopped
+    command: sh -c "npx ts-node src/migrate.ts && npx ts-node src/seed.ts && node dist/backend/src/index.js"
 
 volumes:
   backend-data:

@@ -2,22 +2,23 @@
 # Dockerfile for backend Node.js app
 FROM node:20-alpine
 
-WORKDIR /app
+WORKDIR /
 
 COPY ./dtos ./dtos/
 
-WORKDIR /app/backend
+WORKDIR /backend
 
 COPY ./backend/package.json ./backend/package-lock.json ./
-RUN npm install
+RUN apk add --no-cache python3 make g++
+RUN npm install && npm fund && npm audit || true
 
 COPY ./backend ./
+
+RUN npm run build
 
 EXPOSE 3001
 
 # Ensure persistent SQLite data directory
-VOLUME ["/app/data"]
+VOLUME ["/backend/data"]
 
-RUN npm run build
-
-CMD ["node", "dist/index.js"]
+CMD ["node", "dist/backend/src/index.js"]
