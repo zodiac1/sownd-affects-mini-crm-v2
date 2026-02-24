@@ -1,23 +1,14 @@
-# Use official Node.js image as base
+
+# Dev Dockerfile for Next.js app with hot reload
 FROM node:20-alpine
 
-# Set working directory
 WORKDIR /app
 
-# Copy package.json and package-lock.json
 COPY package*.json ./
-
-# Install all dependencies (including devDependencies)
 RUN npm install
 
-# Copy the rest of the app
 COPY . .
 
-# Build Next.js app
-RUN npm run build
-
-# Expose port 3000
 EXPOSE 3000
 
-# Start Next.js app
-CMD ["npm", "run", "start"]
+CMD ["npm", "run", "dev"]

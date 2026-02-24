@@ -6,8 +6,12 @@ services:
       - "3000:3000"
     environment:
       NODE_ENV: development
+    env_file:
+      - .env
     volumes:
       - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev
     restart: unless-stopped
 
   backend:
@@ -19,9 +23,11 @@ services:
     environment:
       NODE_ENV: development
     volumes:
+      - ./backend:/backend
       - backend-data:/backend/data
+      - /backend/node_modules
+    command: npm run dev
     restart: unless-stopped
-    command: sh -c "npx ts-node src/migrate.ts && npx ts-node src/seed.ts && node dist/backend/src/index.js"
 
 volumes:
   backend-data:

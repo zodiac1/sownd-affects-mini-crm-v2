@@ -1,10 +1,7 @@
 
-# Dockerfile for backend Node.js app
+
+# Dev Dockerfile for backend Node.js app with hot reload
 FROM node:20-alpine
-
-WORKDIR /
-
-COPY ./dtos ./dtos/
 
 WORKDIR /backend
 
@@ -14,11 +11,7 @@ RUN npm install && npm fund && npm audit || true
 
 COPY ./backend ./
 
-RUN npm run build
-
 EXPOSE 3001
-
-# Ensure persistent SQLite data directory
 VOLUME ["/backend/data"]
 
-CMD ["node", "dist/backend/src/index.js"]
+CMD ["npm", "run", "dev"]
