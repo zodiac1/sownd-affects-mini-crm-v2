@@ -3,7 +3,7 @@ import { Router, Request, Response } from 'express';
 import { db } from '../db';
 import { person } from '../schema';
 import { sql } from 'drizzle-orm';
-import type { CreatePersonDto } from '../../../dtos/createPerson.dto';
+import type { CreatePersonDto } from '@dtos/createPerson.dto';
 
 const router = Router();
 
@@ -12,7 +12,7 @@ router.get('/:id', async (req: Request, res: Response) => {
   const { id } = req.params;
   try {
     const result = await db.select().from(person).where(sql`${person.id} = ${Number(id)}`);
-    if (!result || result.length === 0) {
+    if (!result || !Array.isArray(result) || result.length === 0) {
       return res.status(404).json({ error: 'Person not found.' });
     }
     res.json(result[0]);
@@ -45,7 +45,7 @@ router.get('/', async (req: Request, res: Response) => {
       .select({ count: sql`count(*)` })
       .from(person)
       .where(whereClause);
-    const count = countResult[0]?.count ?? 0;
+    const count = Array.isArray(countResult) && countResult.length > 0 ? countResult[0].count : 0;
     res.json({
       data: people,
       page,
@@ -62,7 +62,8 @@ router.delete('/:id', async (req: Request, res: Response) => {
   const { id } = req.params;
   try {
     const result = await db.delete(person).where(sql`${person.id} = ${Number(id)}`);
-    if (result.changes === 0) {
+    // Drizzle ORM returns the number of affected rows for delete
+    if (!result || (typeof result === 'number' ? result === 0 : false)) {
       return res.status(404).json({ error: 'Person not found.' });
     }
     res.json({ success: true });
@@ -124,7 +125,8 @@ router.put('/:id', async (req: Request, res: Response) => {
         lastContactedAt
       })
       .where(sql`${person.id} = ${Number(id)}`);
-    if (result.changes === 0) {
+    // Drizzle ORM returns the number of affected rows for update
+    if (!result || (typeof result === 'number' ? result === 0 : false)) {
       return res.status(404).json({ error: 'Person not found.' });
     }
     res.json({ success: true });
