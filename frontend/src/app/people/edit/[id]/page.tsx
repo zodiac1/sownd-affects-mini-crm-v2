@@ -41,10 +41,18 @@ export default function EditPersonPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+  function getPersonUrl(id: string) {
+    if (backendUrl) {
+      return `${backendUrl.replace(/\/$/, '')}/api/person/${id}`;
+    }
+    return `/api/person/${id}`;
+  }
+
   useEffect(() => {
     async function fetchPerson() {
       try {
-        const res = await fetch(`/api/person/${id}`); // Use Next.js API proxy
+        const res = await fetch(getPersonUrl(id));
         if (!res.ok) throw new Error("Failed to fetch person");
         const data = await res.json();
         setForm(data);
@@ -59,8 +67,19 @@ export default function EditPersonPage() {
     e.preventDefault();
     setLoading(true);
     setError("");
+    // Ensure all optional fields are strings (never null/undefined) for Zod
+    const safeForm = {
+      ...form,
+      phone: form?.phone ?? "",
+      company: form?.company ?? "",
+      roleTitle: form?.roleTitle ?? "",
+      tags: form?.tags ?? "",
+      notes: form?.notes ?? "",
+      source: form?.source ?? "",
+      lastContactedAt: form?.lastContactedAt ?? "",
+    };
     // Zod validation
-    const result = personSchema.safeParse(form);
+    const result = personSchema.safeParse(safeForm);
     if (!result.success) {
       setError(result.error.issues[0].message);
       setLoading(false);
@@ -93,7 +112,7 @@ export default function EditPersonPage() {
       setLoading(false);
       return;
     }
-    const res = await fetch(`/api/person/${id}`, {
+    const res = await fetch(getPersonUrl(id), {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form)

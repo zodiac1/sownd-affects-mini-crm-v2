@@ -26,10 +26,18 @@ export default function ViewPersonPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+  function getPersonUrl(id: string) {
+    if (backendUrl) {
+      return `${backendUrl.replace(/\/$/, '')}/api/person/${id}`;
+    }
+    return `/api/person/${id}`;
+  }
+
   useEffect(() => {
     async function fetchPerson() {
       try {
-        const res = await fetch(`/api/person/${id}`);
+        const res = await fetch(getPersonUrl(id));
         if (!res.ok) throw new Error("Failed to fetch person");
         const data = await res.json();
         setPerson(data);

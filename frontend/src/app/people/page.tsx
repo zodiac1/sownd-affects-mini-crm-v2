@@ -18,28 +18,20 @@ export default function PeoplePage() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const searchParams = useSearchParams();
-  const status = searchParams!.get("status") || "";
   const q = searchParams!.get("q") || "";
   const sort = searchParams!.get("sort") || "desc";
-  const page = parseInt(searchParams!.get("page") || "1", 10);
   const pageSize = parseInt(searchParams!.get("pageSize") || "10", 10);
 
-  useEffect(() => {
-    const params = new URLSearchParams({
-      q,
-      sort,
-      page: String(page),
-      pageSize: String(pageSize),
-    });
-    if (status) params.set("status", status);
-    router.replace(`?${params.toString()}`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, sort, page, pageSize, status]);
+  const [status, setStatus] = useState(searchParams!.get("status") || "");
+  const [page, setPage] = useState(parseInt(searchParams!.get("page") || "1", 10));
 
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
   const apiUrl = useMemo(
-    () =>
-      `/api/person?q=${encodeURIComponent(q)}&sort=${sort}&page=${page}&pageSize=${pageSize}&status=${encodeURIComponent(status)}`,
-    [q, sort, page, pageSize, status]
+    () => {
+      const base = backendUrl ? `${backendUrl.replace(/\/$/, '')}/api/person` : '/api/person';
+      return `${base}?q=${encodeURIComponent(q)}&sort=${sort}&page=${page}&pageSize=${pageSize}&status=${encodeURIComponent(status)}`;
+    },
+    [q, sort, page, pageSize, status, backendUrl]
   );
 
   const { data, isLoading, isError, refetch } = useQuery<{ data: Person[]; total: number }>(
@@ -52,6 +44,8 @@ export default function PeoplePage() {
       },
     }
   );
+
+  useEffect(() => { console.log(apiUrl); }, [data]);
 
   const people: Person[] = data?.data || [];
   const total: number = data?.total || 0;
@@ -90,7 +84,9 @@ export default function PeoplePage() {
                 <button
                   className={`w-full text-left px-2 py-1 rounded ${!status ? 'bg-orange-200 text-orange-900 font-bold' : 'hover:bg-orange-100 text-orange-700'}`}
                   onClick={() => {
-                    const params = new URLSearchParams({ q, sort, page: '1', pageSize: String(pageSize) });
+                    setStatus("");
+                    setPage(1);
+                    const params = new URLSearchParams({ q, sort, page: "1", pageSize: String(pageSize) });
                     router.push(`?${params.toString()}`);
                   }}
                 >
@@ -99,9 +95,24 @@ export default function PeoplePage() {
               </li>
               <li>
                 <button
+                  className={`w-full text-left px-2 py-1 rounded ${status === 'lead' ? 'bg-orange-200 text-orange-900 font-bold' : 'hover:bg-orange-100 text-orange-700'}`}
+                  onClick={() => {
+                    setStatus('lead');
+                    setPage(1);
+                    const params = new URLSearchParams({ q, sort, page: "1", pageSize: String(pageSize), status: 'lead' });
+                    router.push(`?${params.toString()}`);
+                  }}
+                >
+                  Lead
+                </button>
+              </li>
+              <li>
+                <button
                   className={`w-full text-left px-2 py-1 rounded ${status === 'active' ? 'bg-orange-200 text-orange-900 font-bold' : 'hover:bg-orange-100 text-orange-700'}`}
                   onClick={() => {
-                    const params = new URLSearchParams({ q, sort, page: '1', pageSize: String(pageSize) });
+                    setStatus('active');
+                    setPage(1);
+                    const params = new URLSearchParams({ q, sort, page: "1", pageSize: String(pageSize), status: 'active' });
                     router.push(`?${params.toString()}`);
                   }}
                 >
@@ -112,11 +123,26 @@ export default function PeoplePage() {
                 <button
                   className={`w-full text-left px-2 py-1 rounded ${status === 'inactive' ? 'bg-orange-200 text-orange-900 font-bold' : 'hover:bg-orange-100 text-orange-700'}`}
                   onClick={() => {
-                    const params = new URLSearchParams({ q, sort, page: '1', pageSize: String(pageSize) });
+                    setStatus('inactive');
+                    setPage(1);
+                    const params = new URLSearchParams({ q, sort, page: "1", pageSize: String(pageSize), status: 'inactive' });
                     router.push(`?${params.toString()}`);
                   }}
                 >
                   Inactive
+                </button>
+              </li>
+              <li>
+                <button
+                  className={`w-full text-left px-2 py-1 rounded ${status === 'churned' ? 'bg-orange-200 text-orange-900 font-bold' : 'hover:bg-orange-100 text-orange-700'}`}
+                  onClick={() => {
+                    setStatus('churned');
+                    setPage(1);
+                    const params = new URLSearchParams({ q, sort, page: "1", pageSize: String(pageSize), status: 'churned' });
+                    router.push(`?${params.toString()}`);
+                  }}
+                >
+                  Churned
                 </button>
               </li>
             </ul>
@@ -224,7 +250,9 @@ export default function PeoplePage() {
               className="px-3 py-1 rounded bg-orange-200 text-orange-800 disabled:opacity-50"
               disabled={page <= 1}
               onClick={() => {
-                const params = new URLSearchParams({ q, sort, page: String(page - 1), pageSize: String(pageSize), status });
+                setPage(page - 1);
+                const params = new URLSearchParams({ q, sort, page: String(page - 1), pageSize: String(pageSize) });
+                if (status) params.set('status', status);
                 router.push(`?${params.toString()}`);
               }}
             >
@@ -237,7 +265,9 @@ export default function PeoplePage() {
               className="px-3 py-1 rounded bg-orange-200 text-orange-800 disabled:opacity-50"
               disabled={page >= totalPages}
               onClick={() => {
-                const params = new URLSearchParams({ q, sort, page: String(page + 1), pageSize: String(pageSize), status });
+                setPage(page + 1);
+                const params = new URLSearchParams({ q, sort, page: String(page + 1), pageSize: String(pageSize) });
+                if (status) params.set('status', status);
                 router.push(`?${params.toString()}`);
               }}
             >
