@@ -1,8 +1,15 @@
 import express from 'express';
 import { Request, Response } from 'express';
+import cors from 'cors';
 import personRouter from './routes/person';
 
 const app = express();
+
+// Enable CORS for all origins or restrict via env
+app.use(cors({
+  origin: process.env.CORS_ORIGIN || '*',
+}));
+
 const port = process.env.PORT || 3001;
 
 app.use(express.json());
