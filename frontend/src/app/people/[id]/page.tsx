@@ -47,7 +47,7 @@ export default function ViewPersonPage() {
       setLoading(false);
     }
     if (id) fetchPerson();
-  }, [id]);
+  }, [id, getPersonUrl]);
 
   if (loading) return <div className="p-8 text-orange-700">Loading...</div>;
   if (error) return <div className="p-8 text-red-600">{error}</div>;

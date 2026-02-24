@@ -45,8 +45,6 @@ export default function PeoplePage() {
     }
   );
 
-  useEffect(() => { console.log(apiUrl); }, [data]);
-
   const people: Person[] = data?.data || [];
   const total: number = data?.total || 0;
   const totalPages = Math.ceil(total / pageSize);

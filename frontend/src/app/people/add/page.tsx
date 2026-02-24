@@ -74,7 +74,7 @@ export default function AddPersonPage() {
       setLoading(false);
       return;
     }
-    // Use BACKEND_URL if set, otherwise fallback to /api/person
+    // Use NEXT_PUBLIC_BACKEND_URL if set, otherwise fallback to /api/person
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
     const apiUrl = backendUrl ? `${backendUrl.replace(/\/$/, '')}/api/person` : "/api/person";
     const res = await fetch(apiUrl, {

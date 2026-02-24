@@ -56,12 +56,12 @@ export default function EditPersonPage() {
         if (!res.ok) throw new Error("Failed to fetch person");
         const data = await res.json();
         setForm(data);
-      } catch (err) {
+      } catch {
         setError("Failed to load person");
       }
     }
     if (id) fetchPerson();
-  }, [id]);
+  }, [id, getPersonUrl]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
