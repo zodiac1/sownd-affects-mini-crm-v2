@@ -47,10 +47,5 @@ public/uploads/
 next.config.js
 next.config.ts
 
-# Ignore lock files
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
-
 # Ignore other system files
 Thumbs.db
