@@ -26,7 +26,7 @@ services:
       - ./backend:/backend
       - backend-data:/backend/data
       - /backend/node_modules
-    command: npm run dev
+    command: sh -c "npx ts-node src/migrate.ts && npx ts-node src/seed.ts && npm run dev"
     restart: unless-stopped
 
 volumes:

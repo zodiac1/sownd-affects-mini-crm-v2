@@ -7,7 +7,7 @@ WORKDIR /backend
 
 COPY ./backend/package.json ./backend/package-lock.json ./
 RUN apk add --no-cache python3 make g++
-RUN npm install && npm fund && npm audit || true
+RUN npm install && npm install cors && npm fund && npm audit || true
 
 COPY ./backend ./
 
