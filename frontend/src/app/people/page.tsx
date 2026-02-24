@@ -166,29 +166,55 @@ export default function PeoplePage() {
                 </tr>
               </thead>
               <tbody>
-                {people.map((p: Person) => (
-                  <tr key={p.id} className="border-b last:border-none">
-                    <td className="p-2">{p.firstName} {p.lastName}</td>
-                    <td className="p-2">{p.email}</td>
-                    <td className="p-2 capitalize">{p.status}</td>
-                    <td className="p-2 flex gap-2">
-                      <button
-                        className="text-orange-600 hover:underline cursor-pointer bg-transparent border-none p-0"
-                        onClick={() => router.push(`/people/edit/${p.id}`)}
-                        type="button"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        className="text-red-600 hover:underline cursor-pointer bg-transparent border-none p-0"
-                        onClick={() => handleRemove(p.id)}
-                        type="button"
-                      >
-                        Remove
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {people.map((p: Person) => {
+                  let badgeClass =
+                    'inline-block px-2 py-1 rounded-full text-xs font-semibold capitalize ';
+                  switch (p.status) {
+                    case 'active':
+                      badgeClass += 'bg-green-100 text-green-700 border border-green-300';
+                      break;
+                    case 'inactive':
+                      badgeClass += 'bg-gray-100 text-gray-500 border border-gray-300';
+                      break;
+                    case 'lead':
+                      badgeClass += 'bg-blue-100 text-blue-700 border border-blue-300';
+                      break;
+                    case 'churned':
+                      badgeClass += 'bg-red-100 text-red-600 border border-red-300';
+                      break;
+                    default:
+                      badgeClass += 'bg-orange-100 text-orange-700 border border-orange-300';
+                  }
+                  return (
+                    <tr
+                      key={p.id}
+                      className="border-b last:border-none hover:bg-orange-100 transition-colors cursor-pointer"
+                      onClick={() => router.push(`/people/${p.id}`)}
+                    >
+                      <td className="p-2">{p.firstName} {p.lastName}</td>
+                      <td className="p-2">{p.email}</td>
+                      <td className="p-2">
+                        <span className={badgeClass}>{p.status}</span>
+                      </td>
+                      <td className="p-2 flex gap-2" onClick={e => e.stopPropagation()}>
+                        <button
+                          className="text-orange-600 hover:underline cursor-pointer bg-transparent border-none p-0"
+                          onClick={() => router.push(`/people/edit/${p.id}`)}
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          className="text-red-600 hover:underline cursor-pointer bg-transparent border-none p-0"
+                          onClick={() => handleRemove(p.id)}
+                          type="button"
+                        >
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           )}

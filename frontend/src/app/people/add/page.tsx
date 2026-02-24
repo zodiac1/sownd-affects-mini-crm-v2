@@ -135,9 +135,19 @@ export default function AddPersonPage() {
           <input name="source" value={form.source} onChange={handleChange} placeholder="Source" className="border rounded p-2 w-full focus:outline-orange-500" />
           <input name="lastContactedAt" value={form.lastContactedAt} onChange={handleChange} placeholder="Last Contacted At (ISO)" className="border rounded p-2 w-full focus:outline-orange-500" />
           {error && <div className="text-red-600">{error}</div>}
-          <button type="submit" disabled={loading} className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded shadow w-full">
-            {loading ? "Adding..." : "Add Person"}
-          </button>
+          <div className="flex gap-4">
+            <button type="submit" disabled={loading} className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded shadow w-full cursor-pointer">
+              {loading ? "Adding..." : "Add Person"}
+            </button>
+            <button
+              type="button"
+              className="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded shadow w-full cursor-pointer"
+              onClick={() => router.push("/people")}
+              disabled={loading}
+            >
+              Cancel
+            </button>
+          </div>
         </form>
       </div>
     </div>
