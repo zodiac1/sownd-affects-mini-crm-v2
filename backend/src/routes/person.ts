@@ -28,11 +28,17 @@ router.get('/', async (req: Request, res: Response) => {
   const offset = (page - 1) * pageSize;
   const q = (req.query.q as string)?.trim();
   const sort = (req.query.sort as string)?.toLowerCase() === 'asc' ? 'asc' : 'desc';
+  const status = (req.query.status as string)?.trim();
   try {
     let whereClause = undefined;
-    if (q) {
+    if (q && status) {
+      const like = `%${q}%`;
+      whereClause = sql`(${person.status} = ${status}) AND (${person.firstName} LIKE ${like} OR ${person.lastName} LIKE ${like} OR ${person.email} LIKE ${like})`;
+    } else if (q) {
       const like = `%${q}%`;
       whereClause = sql`${person.firstName} LIKE ${like} OR ${person.lastName} LIKE ${like} OR ${person.email} LIKE ${like}`;
+    } else if (status) {
+      whereClause = sql`${person.status} = ${status}`;
     }
     const people = await db
       .select()
