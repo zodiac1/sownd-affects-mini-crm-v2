@@ -1,4 +1,5 @@
 import { ValidationError } from './types';
+import { isString, isNumber, isValidEmail, isValidPhone, isValidIsoDate, isArray, isNonEmptyString } from '../typeGuards';
 
 // Email validation regex
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -9,7 +10,8 @@ const PHONE_REGEX = /^[\d\s\-\+\(\)]+$/;
 export const validateEmail = (email: string): ValidationError[] => {
   const errors: ValidationError[] = [];
   
-  if (!email || typeof email !== 'string') {
+  // Type guard: check if email is a string
+  if (!isString(email)) {
     errors.push({ field: 'email', message: 'Email is required and must be a string.' });
     return errors;
   }
@@ -25,7 +27,8 @@ export const validateEmail = (email: string): ValidationError[] => {
     return errors;
   }
   
-  if (!EMAIL_REGEX.test(trimmed)) {
+  // Type guard: validate email format
+  if (!isValidEmail(trimmed)) {
     errors.push({ field: 'email', message: 'Invalid email format.' });
   }
   
@@ -43,7 +46,8 @@ export const validateString = (value: string | undefined, fieldName: string, opt
     return errors;
   }
   
-  if (typeof value !== 'string') {
+  // Type guard: check if value is a string
+  if (!isString(value)) {
     errors.push({ field: fieldName, message: `${fieldName} must be a string.` });
     return errors;
   }
@@ -73,7 +77,8 @@ export const validateEnum = (value: string | undefined, fieldName: string, valid
     return errors; // Optional field
   }
   
-  if (!validValues.includes(value)) {
+  // Type guard: check if value is a string and is in the valid values array
+  if (!isString(value) || !validValues.includes(value)) {
     errors.push({ field: fieldName, message: `${fieldName} must be one of: ${validValues.join(', ')}.` });
   }
   
@@ -87,7 +92,8 @@ export const validatePhone = (phone: string | undefined, fieldName: string = 'ph
     return errors; // Optional field
   }
   
-  if (typeof phone !== 'string') {
+  // Type guard: check if phone is a string
+  if (!isString(phone)) {
     errors.push({ field: fieldName, message: `${fieldName} must be a string.` });
     return errors;
   }
@@ -104,7 +110,8 @@ export const validatePhone = (phone: string | undefined, fieldName: string = 'ph
     return errors;
   }
   
-  if (!PHONE_REGEX.test(trimmed)) {
+  // Type guard: validate phone format
+  if (!isValidPhone(trimmed)) {
     errors.push({ field: fieldName, message: `${fieldName} contains invalid characters.` });
   }
   
@@ -118,14 +125,14 @@ export const validateDate = (dateString: string | undefined, fieldName: string =
     return errors; // Optional field
   }
   
-  if (typeof dateString !== 'string') {
+  // Type guard: check if dateString is a string
+  if (!isString(dateString)) {
     errors.push({ field: fieldName, message: `${fieldName} must be a string.` });
     return errors;
   }
   
-  const date = new Date(dateString);
-  
-  if (isNaN(date.getTime())) {
+  // Type guard: validate ISO date format
+  if (!isValidIsoDate(dateString)) {
     errors.push({ field: fieldName, message: `${fieldName} must be a valid ISO date string.` });
   }
   
@@ -139,17 +146,18 @@ export const validateTags = (tags: string | string[] | undefined): ValidationErr
     return errors; // Optional field
   }
   
-  if (typeof tags === 'string') {
+  if (isString(tags)) {
     if (tags.trim().length === 0) {
       errors.push({ field: 'tags', message: 'Tags cannot be empty if provided.' });
     } else if (tags.length > 500) {
       errors.push({ field: 'tags', message: 'Tags must not exceed 500 characters.' });
     }
-  } else if (Array.isArray(tags)) {
+  } else if (isArray(tags)) {
     if (tags.length === 0) {
       errors.push({ field: 'tags', message: 'Tags array cannot be empty if provided.' });
     }
-    if (tags.some(tag => typeof tag !== 'string' || tag.trim().length === 0)) {
+    // Type guard: check if all tags are non-empty strings
+    if (!tags.every(tag => isNonEmptyString(tag))) {
       errors.push({ field: 'tags', message: 'All tags must be non-empty strings.' });
     }
   } else {
@@ -172,6 +180,13 @@ export const validateInteger = (value: any, fieldName: string, options?: { requi
   
   const num = Number(value);
   
+  // Type guard: check if value is a number
+  if (!isNumber(num)) {
+    errors.push({ field: fieldName, message: `${fieldName} must be a number.` });
+    return errors;
+  }
+  
+  // Type guard: check if value is an integer
   if (!Number.isInteger(num)) {
     errors.push({ field: fieldName, message: `${fieldName} must be an integer.` });
     return errors;

@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 
 import { PersonRepository } from '../models';
 import { validateIdParam, validatePaginationParams, validateListParams, validatePersonData } from '../middleware/validatePersonRequest';
+import { isError } from '../utils/typeGuards';
 
 const router = Router();
 
@@ -17,6 +18,9 @@ router.get('/:id', validateIdParam, async (req: Request, res: Response) => {
     }
     res.json(result);
   } catch (err) {
+    if (isError(err) && err.message.includes('Invalid ID')) {
+      return res.status(400).json({ error: err.message });
+    }
     res.status(500).json({ error: 'Failed to fetch person.' });
   }
 });
@@ -51,9 +55,14 @@ router.delete('/:id', validateIdParam, async (req: Request, res: Response) => {
   try {
     await PersonRepository.delete(Number(id));
     res.json({ success: true });
-  } catch (err: any) {
-    if (err.message === 'Person not found') {
-      return res.status(404).json({ error: 'Person not found.' });
+  } catch (err) {
+    if (isError(err)) {
+      if (err.message === 'Person not found') {
+        return res.status(404).json({ error: 'Person not found.' });
+      }
+      if (err.message.includes('Invalid ID')) {
+        return res.status(400).json({ error: err.message });
+      }
     }
     res.status(500).json({ error: 'Failed to delete person.' });
   }
@@ -66,12 +75,17 @@ router.put('/:id', validateIdParam, validatePersonData, async (req: Request, res
   try {
     await PersonRepository.update(Number(id), req.body);
     res.json({ success: true });
-  } catch (err: any) {
-    if (err.message === 'Person not found') {
-      return res.status(404).json({ error: 'Person not found.' });
-    }
-    if (err.message === 'Email must be unique') {
-      return res.status(409).json({ error: 'Email must be unique.' });
+  } catch (err) {
+    if (isError(err)) {
+      if (err.message === 'Person not found') {
+        return res.status(404).json({ error: 'Person not found.' });
+      }
+      if (err.message === 'Email must be unique') {
+        return res.status(409).json({ error: 'Email must be unique.' });
+      }
+      if (err.message.includes('Invalid')) {
+        return res.status(400).json({ error: err.message });
+      }
     }
     res.status(500).json({ error: 'Failed to update person.' });
   }
@@ -81,9 +95,14 @@ router.post('/', validatePersonData, async (req: Request, res: Response) => {
   try {
     const createdPerson = await PersonRepository.create(req.body);
     res.status(201).json({ success: true, person: createdPerson });
-  } catch (err: any) {
-    if (err.message === 'Email must be unique') {
-      return res.status(409).json({ error: 'Email must be unique.' });
+  } catch (err) {
+    if (isError(err)) {
+      if (err.message === 'Email must be unique') {
+        return res.status(409).json({ error: 'Email must be unique.' });
+      }
+      if (err.message.includes('Invalid')) {
+        return res.status(400).json({ error: err.message });
+      }
     }
     res.status(500).json({ error: 'Failed to create person.' });
   }

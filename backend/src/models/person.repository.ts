@@ -2,6 +2,7 @@ import { db } from '../db';
 import { person } from '../schema';
 import { sql } from 'drizzle-orm';
 import type { Person, PersonListParams, PersonListResponse, PersonCreateRequest } from './person.model';
+import { isPerson, isArray, isError, isUniqueConstraintError, isPositiveInteger, isObject } from '../utils/typeGuards';
 
 /**
  * Person Repository
@@ -13,9 +14,29 @@ export class PersonRepository {
    */
   static async findById(id: number): Promise<Person | null> {
     try {
-      const result = await db.select().from(person).where(sql`${person.id} = ${id}`);
-      return Array.isArray(result) && result.length > 0 ? (result[0] as Person) : null;
+      // Type guard: ensure id is a positive integer
+      if (!isPositiveInteger(id)) {
+        throw new Error('Invalid ID: must be a positive integer');
+      }
+
+      const result: unknown = await db.select().from(person).where(sql`${person.id} = ${id}`);
+      
+      if (!isArray(result) || result.length === 0) {
+        return null;
+      }
+
+      const personRecord = result[0];
+      
+      // Type guard: verify the result is a valid Person object
+      if (!isPerson(personRecord)) {
+        throw new Error('Invalid person object returned from database');
+      }
+
+      return personRecord;
     } catch (error) {
+      if (isError(error) && error.message === 'Invalid ID: must be a positive integer') {
+        throw error;
+      }
       throw new Error(`Failed to fetch person with ID ${id}`);
     }
   }
@@ -26,6 +47,12 @@ export class PersonRepository {
   static async findAll(params: PersonListParams): Promise<PersonListResponse> {
     try {
       const { page, pageSize, search, status, sort } = params;
+      
+      // Type guard: validate parameters
+      if (!isPositiveInteger(page) || !isPositiveInteger(pageSize)) {
+        throw new Error('Invalid pagination parameters');
+      }
+
       const offset = (page - 1) * pageSize;
 
       // Build WHERE clause based on filters
@@ -49,21 +76,35 @@ export class PersonRepository {
         .limit(pageSize)
         .offset(offset);
 
+      // Type guard: verify data is an array of valid persons
+      if (!isArray(data)) {
+        throw new Error('Invalid data returned from database');
+      }
+
       // Count total records
       const countResult = await db
         .select({ count: sql`count(*)` })
         .from(person)
         .where(whereClause);
 
-      const total = Array.isArray(countResult) && countResult.length > 0 ? countResult[0].count : 0;
+      let total = 0;
+      if (isArray(countResult) && countResult.length > 0) {
+        const countObj = countResult[0];
+        if (isObject(countObj) && typeof countObj.count === 'number') {
+          total = countObj.count;
+        }
+      }
 
       return {
-        data: Array.isArray(data) ? (data as Person[]) : [],
+        data: data as Person[],
         page,
         pageSize,
         total: Number(total)
       };
     } catch (error) {
+      if (isError(error) && error.message === 'Invalid pagination parameters') {
+        throw error;
+      }
       throw new Error('Failed to fetch people');
     }
   }
@@ -73,6 +114,11 @@ export class PersonRepository {
    */
   static async create(data: PersonCreateRequest): Promise<Person> {
     try {
+      // Type guard: ensure data is a valid PersonCreateRequest
+      if (!isObject(data)) {
+        throw new Error('Invalid data: must be an object');
+      }
+
       const createdAt = new Date().toISOString();
 
       const result = await db.insert(person).values({
@@ -90,21 +136,26 @@ export class PersonRepository {
         lastContactedAt: data.lastContactedAt
       });
 
-      // Return the created person (Drizzle's insert typically returns the inserted value)
-      const newPerson = await this.findById(
-        typeof result === 'object' && result !== null && 'lastInsertRowid' in result
-          ? Number(result.lastInsertRowid)
-          : 1
-      );
+      // Get the ID from result (Drizzle-specific handling)
+      let newId = 1;
+      if (isObject(result) && 'lastInsertRowid' in result) {
+        newId = Number(result.lastInsertRowid);
+      }
+
+      // Return the created person
+      const newPerson = await this.findById(newId);
 
       if (!newPerson) {
         throw new Error('Failed to retrieve created person');
       }
 
       return newPerson;
-    } catch (error: any) {
-      if (error && error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
         throw new Error('Email must be unique');
+      }
+      if (isError(error) && error.message.includes('must be an object')) {
+        throw error;
       }
       throw new Error('Failed to create person');
     }
@@ -115,6 +166,16 @@ export class PersonRepository {
    */
   static async update(id: number, data: Partial<PersonCreateRequest>): Promise<Person> {
     try {
+      // Type guard: ensure id is valid
+      if (!isPositiveInteger(id)) {
+        throw new Error('Invalid ID: must be a positive integer');
+      }
+
+      // Type guard: ensure data is an object
+      if (!isObject(data)) {
+        throw new Error('Invalid data: must be an object');
+      }
+
       // Verify person exists
       const existingPerson = await this.findById(id);
       if (!existingPerson) {
@@ -145,11 +206,11 @@ export class PersonRepository {
       }
 
       return updatedPerson;
-    } catch (error: any) {
-      if (error && error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
         throw new Error('Email must be unique');
       }
-      if (error.message === 'Person not found') {
+      if (isError(error) && (error.message === 'Person not found' || error.message.includes('must be'))) {
         throw error;
       }
       throw new Error('Failed to update person');
@@ -161,6 +222,11 @@ export class PersonRepository {
    */
   static async delete(id: number): Promise<boolean> {
     try {
+      // Type guard: ensure id is a positive integer
+      if (!isPositiveInteger(id)) {
+        throw new Error('Invalid ID: must be a positive integer');
+      }
+
       // Verify person exists
       const existingPerson = await this.findById(id);
       if (!existingPerson) {
@@ -170,10 +236,10 @@ export class PersonRepository {
       // Delete the person
       const result = await db.delete(person).where(sql`${person.id} = ${id}`);
 
-      // Check if deletion was successful
+      // Check if deletion was successful (type guard for result type)
       return typeof result === 'number' ? result > 0 : false;
-    } catch (error: any) {
-      if (error.message === 'Person not found') {
+    } catch (error) {
+      if (isError(error) && (error.message === 'Person not found' || error.message.includes('Invalid ID'))) {
         throw error;
       }
       throw new Error('Failed to delete person');

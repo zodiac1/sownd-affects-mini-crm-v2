@@ -1,11 +1,17 @@
 import { Request, Response, NextFunction } from 'express';
 import { validateCreatePersonDto, validateInteger } from '../utils/validators';
+import { isPositiveInteger, isObject } from '../utils/typeGuards';
 
 /**
  * Middleware to validate person creation/update requests
  * Validates the request body and responds with errors if invalid
  */
 export const validatePersonData = (req: Request, res: Response, next: NextFunction) => {
+  // Type guard: ensure body is an object
+  if (!isObject(req.body)) {
+    return res.status(400).json({ errors: [{ field: 'body', message: 'Request body must be a valid object.' }] });
+  }
+
   const errors = validateCreatePersonDto(req.body);
   
   if (errors.length > 0) {
@@ -21,10 +27,13 @@ export const validatePersonData = (req: Request, res: Response, next: NextFuncti
  */
 export const validateIdParam = (req: Request, res: Response, next: NextFunction) => {
   const { id } = req.params;
-  const errors = validateInteger(id, 'id', { required: true, min: 1 });
   
-  if (errors.length > 0) {
-    return res.status(400).json({ errors });
+  // Type guard: check if id is a positive integer
+  const idNum = Number(id);
+  if (!isPositiveInteger(idNum)) {
+    return res.status(400).json({ 
+      errors: [{ field: 'id', message: 'ID must be a positive integer.' }] 
+    });
   }
   
   next();
