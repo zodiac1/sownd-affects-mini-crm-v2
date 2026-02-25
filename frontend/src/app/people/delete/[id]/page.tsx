@@ -1,10 +1,10 @@
 "use server";
 import { redirect } from "next/navigation";
+import { getPersonUrl } from "@/utils/api";
 
 export default async function DeletePersonPage(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
-  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
-  const apiUrl = backendUrl ? `${backendUrl.replace(/\/$/, '')}/api/person/${id}` : `/api/person/${id}`;
+  const apiUrl = getPersonUrl(id);
   await fetch(apiUrl, {
     method: "DELETE"
   });

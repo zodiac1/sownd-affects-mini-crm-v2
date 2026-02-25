@@ -2,7 +2,9 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState, useEffect, Suspense } from "react";
+import { useMemo, useState, Suspense } from "react";
+import { Person, PeopleListResponse } from "@/types";
+import { getPeopleListUrl, getStatusBadgeClass, buildPeopleListQueryParams } from "@/utils/api";
 
 export default function PeoplePage() {
   return (
@@ -11,14 +13,6 @@ export default function PeoplePage() {
     </Suspense>
   );
 }
-
-type Person = {
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  status: string;
-};
 
 function PeoplePageInner() {
   const router = useRouter();
@@ -33,17 +27,16 @@ function PeoplePageInner() {
   const [status, setStatus] = useState(searchParams!.get("status") || "");
   const [page, setPage] = useState(parseInt(searchParams!.get("page") || "1", 10));
 
-  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
-  
   const apiUrl = useMemo(
     () => {
-      const base = backendUrl ? `${backendUrl.replace(/\/$/, '')}/api/person` : '/api/person';
-      return `${base}?q=${encodeURIComponent(q)}&sort=${sort}&page=${page}&pageSize=${pageSize}&status=${encodeURIComponent(status)}`;
+      const base = getPeopleListUrl();
+      const queryString = buildPeopleListQueryParams({ q, sort, page, pageSize, status });
+      return queryString ? `${base}?${queryString}` : base;
     },
-    [q, sort, page, pageSize, status, backendUrl]
+    [q, sort, page, pageSize, status]
   );
 
-  const { data, isLoading, isError, refetch } = useQuery<{ data: Person[]; total: number }>(
+  const { data, isLoading, isError, refetch } = useQuery<PeopleListResponse>(
     {
       queryKey: ["people", q, sort, page, pageSize, status],
       queryFn: async () => {
@@ -200,24 +193,7 @@ function PeoplePageInner() {
               </thead>
               <tbody>
                 {people.map((p: Person) => {
-                  let badgeClass =
-                    'inline-block px-2 py-1 rounded-full text-xs font-semibold capitalize ';
-                  switch (p.status) {
-                    case 'active':
-                      badgeClass += 'bg-green-100 text-green-700 border border-green-300';
-                      break;
-                    case 'inactive':
-                      badgeClass += 'bg-gray-100 text-gray-500 border border-gray-300';
-                      break;
-                    case 'lead':
-                      badgeClass += 'bg-blue-100 text-blue-700 border border-blue-300';
-                      break;
-                    case 'churned':
-                      badgeClass += 'bg-red-100 text-red-600 border border-red-300';
-                      break;
-                    default:
-                      badgeClass += 'bg-orange-100 text-orange-700 border border-orange-300';
-                  }
+                  const badgeClass = getStatusBadgeClass(p.status);
                   return (
                     <tr
                       key={p.id}

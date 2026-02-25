@@ -1,11 +1,13 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { z } from "zod";
+import { PersonForm } from "@/types";
+import { personSchema } from "@/types/schemas";
+import { getPeopleListUrl } from "@/utils/api";
 
 export default function AddPersonPage() {
   const router = useRouter();
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<PersonForm>({
     firstName: "",
     lastName: "",
     email: "",
@@ -20,21 +22,6 @@ export default function AddPersonPage() {
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  // Define Zod schema for validation
-  const personSchema = z.object({
-    firstName: z.string().min(1, "First Name is required"),
-    lastName: z.string().min(1, "Last Name is required"),
-    email: z.string().min(1, "Email is required").email("Email format is invalid"),
-    status: z.string().min(1, "Status is required"),
-    phone: z.string().optional(),
-    company: z.string().optional(),
-    roleTitle: z.string().optional(),
-    tags: z.string().optional(),
-    notes: z.string().optional(),
-    source: z.string().optional(),
-    lastContactedAt: z.string().optional(),
-  });
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -74,9 +61,8 @@ export default function AddPersonPage() {
       setLoading(false);
       return;
     }
-    // Use NEXT_PUBLIC_BACKEND_URL if set, otherwise fallback to /api/person
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
-    const apiUrl = backendUrl ? `${backendUrl.replace(/\/$/, '')}/api/person` : "/api/person";
+    // Use API URL helper
+    const apiUrl = getPeopleListUrl();
     const res = await fetch(apiUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
