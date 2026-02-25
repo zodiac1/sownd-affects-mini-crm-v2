@@ -91,7 +91,7 @@ frontend/
 │   │   └── api/
 │   │       └── person/        # Person API routes
 │   ├── types/                 # TypeScript type definitions
-│   │   ├── index.ts           # Main types (Person, PersonForm, etc.)
+│   │   ├── index.ts           # Main types (Person, PersonDto, etc.)
 │   │   └── schemas.ts         # Zod validation schemas
 │   └── utils/                 # Utility functions
 │       ├── api.ts             # API helper functions
@@ -146,7 +146,7 @@ Forms validate **twice** for best UX:
 
 ```typescript
 // Example: Add Person form
-const [data, setData] = useState<PersonForm>({ firstName: '', ... });
+const [data, setData] = useState<PersonDto>({ firstName: '', ... });
 const [errors, setErrors] = useState<Record<string, string>>({});
 
 function handleInputChange(field: string, value: string) {
