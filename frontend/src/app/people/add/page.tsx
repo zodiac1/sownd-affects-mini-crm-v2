@@ -1,27 +1,37 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { PersonForm } from "@/types";
 import { personSchema } from "@/types/schemas";
 import { getPeopleListUrl } from "@/utils/api";
+import { getStorageItem, setStorageItem, removeStorageItem, STORAGE_KEYS } from "@/utils/localStorage";
+
+const DEFAULT_FORM: PersonForm = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  status: "lead",
+  phone: "",
+  company: "",
+  roleTitle: "",
+  tags: "",
+  notes: "",
+  source: "",
+  lastContactedAt: ""
+};
 
 export default function AddPersonPage() {
   const router = useRouter();
-  const [form, setForm] = useState<PersonForm>({
-    firstName: "",
-    lastName: "",
-    email: "",
-    status: "lead",
-    phone: "",
-    company: "",
-    roleTitle: "",
-    tags: "",
-    notes: "",
-    source: "",
-    lastContactedAt: ""
+  const [form, setForm] = useState<PersonForm>(() => {
+    return getStorageItem<PersonForm>(STORAGE_KEYS.ADD_PERSON_FORM, DEFAULT_FORM);
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Save form to localStorage whenever it changes
+  useEffect(() => {
+    setStorageItem(STORAGE_KEYS.ADD_PERSON_FORM, form);
+  }, [form]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -69,6 +79,7 @@ export default function AddPersonPage() {
       body: JSON.stringify(form)
     });
     if (res.ok) {
+      removeStorageItem(STORAGE_KEYS.ADD_PERSON_FORM);
       router.push("/people");
     } else {
       const data = await res.json();

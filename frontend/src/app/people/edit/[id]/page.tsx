@@ -5,6 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import { PersonForm } from "@/types";
 import { personSchema } from "@/types/schemas";
 import { getPersonUrl } from "@/utils/api";
+import { setStorageItem, removeStorageItem, STORAGE_KEYS } from "@/utils/localStorage";
 
 export default function EditPersonPage() {
   const router = useRouter();
@@ -14,6 +15,7 @@ export default function EditPersonPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Load initial person data
   useEffect(() => {
     async function fetchPerson() {
       try {
@@ -21,12 +23,21 @@ export default function EditPersonPage() {
         if (!res.ok) throw new Error("Failed to fetch person");
         const data = await res.json();
         setForm(data);
+        // Clear saved form data when starting to edit a new person
+        removeStorageItem(STORAGE_KEYS.EDIT_PERSON_FORM);
       } catch {
         setError("Failed to load person");
       }
     }
     if (id) fetchPerson();
   }, [id]);
+
+  // Save form to localStorage whenever it changes
+  useEffect(() => {
+    if (form) {
+      setStorageItem(STORAGE_KEYS.EDIT_PERSON_FORM, form);
+    }
+  }, [form]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -83,6 +94,7 @@ export default function EditPersonPage() {
       body: JSON.stringify(form)
     });
     if (res.ok) {
+      removeStorageItem(STORAGE_KEYS.EDIT_PERSON_FORM);
       router.push("/people");
     } else {
       const data = await res.json();

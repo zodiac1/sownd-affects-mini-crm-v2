@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState, Suspense } from "react";
+import { useMemo, useState, Suspense, useEffect } from "react";
 import { Person, PeopleListResponse } from "@/types";
 import { getPeopleListUrl, getStatusBadgeClass, buildPeopleListQueryParams } from "@/utils/api";
+import { getStorageItem, setStorageItem, STORAGE_KEYS } from "@/utils/localStorage";
 
 export default function PeoplePage() {
   return (
@@ -23,9 +24,14 @@ function PeoplePageInner() {
   const q = searchParams!.get("q") || "";
   const sort = searchParams!.get("sort") || "desc";
   const pageSize = parseInt(searchParams!.get("pageSize") || "10", 10);
-
   const [status, setStatus] = useState(searchParams!.get("status") || "");
   const [page, setPage] = useState(parseInt(searchParams!.get("page") || "1", 10));
+
+  // Save filters to localStorage whenever they change
+  useEffect(() => {
+    const filters = { q, sort, page, pageSize, status };
+    setStorageItem(STORAGE_KEYS.PEOPLE_LIST_FILTERS, filters);
+  }, [q, sort, page, pageSize, status]);
 
   const apiUrl = useMemo(
     () => {
