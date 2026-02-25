@@ -1,0 +1,66 @@
+import { Request, Response, NextFunction } from 'express';
+import { validateCreatePersonDto, validateInteger } from '../utils/validators';
+
+/**
+ * Middleware to validate person creation/update requests
+ * Validates the request body and responds with errors if invalid
+ */
+export const validatePersonData = (req: Request, res: Response, next: NextFunction) => {
+  const errors = validateCreatePersonDto(req.body);
+  
+  if (errors.length > 0) {
+    return res.status(400).json({ errors });
+  }
+  
+  next();
+};
+
+/**
+ * Middleware to validate integer ID parameters
+ * Used for GET /:id, PUT /:id, DELETE /:id endpoints
+ */
+export const validateIdParam = (req: Request, res: Response, next: NextFunction) => {
+  const { id } = req.params;
+  const errors = validateInteger(id, 'id', { required: true, min: 1 });
+  
+  if (errors.length > 0) {
+    return res.status(400).json({ errors });
+  }
+  
+  next();
+};
+
+/**
+ * Middleware to validate pagination query parameters
+ * Validates page and pageSize parameters for list endpoints
+ */
+export const validatePaginationParams = (req: Request, res: Response, next: NextFunction) => {
+  const pageErrors = validateInteger(req.query.page, 'page', { required: false, min: 1 });
+  const pageSizeErrors = validateInteger(req.query.pageSize, 'pageSize', { required: false, min: 1, max: 100 });
+  
+  if (pageErrors.length > 0 || pageSizeErrors.length > 0) {
+    return res.status(400).json({ errors: [...pageErrors, ...pageSizeErrors] });
+  }
+  
+  next();
+};
+
+/**
+ * Middleware to validate list query parameters (filters and sorting)
+ */
+export const validateListParams = (req: Request, res: Response, next: NextFunction) => {
+  const status = (req.query.status as string)?.trim();
+  const sortParam = (req.query.sort as string)?.toLowerCase();
+  
+  // Validate status enum if provided
+  if (status && !['lead', 'active', 'churned'].includes(status)) {
+    return res.status(400).json({ errors: [{ field: 'status', message: 'Invalid status filter value.' }] });
+  }
+  
+  // Validate sort parameter
+  if (sortParam && !['asc', 'desc'].includes(sortParam)) {
+    return res.status(400).json({ errors: [{ field: 'sort', message: 'Sort must be either asc or desc.' }] });
+  }
+  
+  next();
+};
