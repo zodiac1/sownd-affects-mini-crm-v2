@@ -2,7 +2,15 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, Suspense } from "react";
+
+export default function PeoplePage() {
+  return (
+    <Suspense>
+      <PeoplePageInner />
+    </Suspense>
+  );
+}
 
 type Person = {
   id: number;
@@ -12,7 +20,7 @@ type Person = {
   status: string;
 };
 
-export default function PeoplePage() {
+function PeoplePageInner() {
   const router = useRouter();
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -26,6 +34,7 @@ export default function PeoplePage() {
   const [page, setPage] = useState(parseInt(searchParams!.get("page") || "1", 10));
 
   const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+  
   const apiUrl = useMemo(
     () => {
       const base = backendUrl ? `${backendUrl.replace(/\/$/, '')}/api/person` : '/api/person';

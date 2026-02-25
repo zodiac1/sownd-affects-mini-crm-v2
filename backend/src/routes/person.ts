@@ -3,9 +3,10 @@ import { Router, Request, Response } from 'express';
 import { db } from '../db';
 import { person } from '../schema';
 import { sql } from 'drizzle-orm';
-import type { CreatePersonDto } from '@dtos/createPerson.dto';
+import type { CreatePersonDto } from '../../../dtos/createPerson.dto';
 
 const router = Router();
+
 
 // View person details endpoint
 router.get('/:id', async (req: Request, res: Response) => {
