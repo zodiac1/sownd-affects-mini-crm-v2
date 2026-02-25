@@ -5,8 +5,12 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-COPY package*.json ./
-COPY . .
+# Copy shared dtos folder
+COPY dtos /dtos
+
+# Copy frontend files
+COPY frontend/package*.json ./
+COPY frontend/ .
 
 ARG NEXT_PUBLIC_BACKEND_URL=http://localhost:3001
 
