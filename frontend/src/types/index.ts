@@ -45,4 +45,4 @@ export type PeopleListParams = {
 };
 
 // Status badge types
-export type StatusType = "lead" | "active" | "inactive" | "churned";
+export type StatusType = "lead" | "active" | "churned";

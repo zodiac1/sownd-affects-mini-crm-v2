@@ -1,8 +1,8 @@
 import { ValidationError } from './types';
 import { isString, isNumber, isValidEmail, isValidPhone, isValidIsoDate, isArray, isNonEmptyString } from '../typeGuards';
 
-// Email validation regex
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Email validation regex - more robust RFC 5322 simplified pattern
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // Phone number validation regex (flexible international format)
 const PHONE_REGEX = /^[\d\s\-\+\(\)]+$/;

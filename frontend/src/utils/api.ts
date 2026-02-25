@@ -55,9 +55,6 @@ export function getStatusBadgeClass(status: string): string {
     case 'active':
       badgeClass += 'bg-green-100 text-green-700 border border-green-300';
       break;
-    case 'inactive':
-      badgeClass += 'bg-gray-100 text-gray-500 border border-gray-300';
-      break;
     case 'lead':
       badgeClass += 'bg-blue-100 text-blue-700 border border-blue-300';
       break;

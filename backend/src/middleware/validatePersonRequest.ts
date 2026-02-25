@@ -60,6 +60,12 @@ export const validatePaginationParams = (req: Request, res: Response, next: Next
 export const validateListParams = (req: Request, res: Response, next: NextFunction) => {
   const status = (req.query.status as string)?.trim();
   const sortParam = (req.query.sort as string)?.toLowerCase();
+  const searchQuery = (req.query.q as string);
+  
+  // Validate search query length to prevent performance issues
+  if (searchQuery && searchQuery.length > 100) {
+    return res.status(400).json({ errors: [{ field: 'q', message: 'Search query must not exceed 100 characters.' }] });
+  }
   
   // Validate status enum if provided
   if (status && !['lead', 'active', 'churned'].includes(status)) {

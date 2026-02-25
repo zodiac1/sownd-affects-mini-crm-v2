@@ -172,7 +172,7 @@ export const isValidEmail = (value: unknown): boolean => {
   if (!isString(value)) {
     return false;
   }
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   return emailRegex.test(value);
 };
 

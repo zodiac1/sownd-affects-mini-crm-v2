@@ -1,8 +1,9 @@
 import { db } from '../db';
 import { person } from '../schema';
-import { sql } from 'drizzle-orm';
+import { sql, asc, desc } from 'drizzle-orm';
 import type { Person, PersonListParams, PersonListResponse, PersonCreateRequest } from './person.model';
 import { isPerson, isArray, isError, isUniqueConstraintError, isPositiveInteger, isObject } from '../utils/typeGuards';
+import { sanitizeString } from '../utils/sanitize';
 
 /**
  * Person Repository
@@ -67,12 +68,13 @@ export class PersonRepository {
         whereClause = sql`${person.status} = ${status}`;
       }
 
-      // Fetch data
+      // Fetch data with safe ordering
+      const orderByClause = sort === 'asc' ? asc(person.createdAt) : desc(person.createdAt);
       const data = await db
         .select()
         .from(person)
         .where(whereClause)
-        .orderBy(sql.raw(`created_at ${sort}`))
+        .orderBy(orderByClause)
         .limit(pageSize)
         .offset(offset);
 
@@ -122,16 +124,18 @@ export class PersonRepository {
       const createdAt = new Date().toISOString();
 
       const result = await db.insert(person).values({
-        firstName: data.firstName.trim(),
-        lastName: data.lastName.trim(),
-        email: data.email.trim(),
+        firstName: sanitizeString(data.firstName.trim()) || data.firstName.trim(),
+        lastName: sanitizeString(data.lastName.trim()) || data.lastName.trim(),
+        email: sanitizeString(data.email.trim()) || data.email.trim(),
         status: data.status,
         createdAt,
-        phone: data.phone?.trim(),
-        company: data.company?.trim(),
-        roleTitle: data.roleTitle?.trim(),
-        tags: Array.isArray(data.tags) ? data.tags.join(',') : data.tags?.trim(),
-        notes: data.notes?.trim(),
+        phone: sanitizeString(data.phone?.trim()),
+        company: sanitizeString(data.company?.trim()),
+        roleTitle: sanitizeString(data.roleTitle?.trim()),
+        tags: Array.isArray(data.tags) 
+          ? data.tags.map(tag => sanitizeString(tag) || tag).join(',')
+          : sanitizeString(data.tags?.trim()),
+        notes: sanitizeString(data.notes?.trim()),
         source: data.source,
         lastContactedAt: data.lastContactedAt
       });
@@ -185,15 +189,17 @@ export class PersonRepository {
       // Update the person
       await db.update(person)
         .set({
-          firstName: data.firstName ? data.firstName.trim() : undefined,
-          lastName: data.lastName ? data.lastName.trim() : undefined,
-          email: data.email ? data.email.trim() : undefined,
+          firstName: data.firstName ? (sanitizeString(data.firstName.trim()) || data.firstName.trim()) : undefined,
+          lastName: data.lastName ? (sanitizeString(data.lastName.trim()) || data.lastName.trim()) : undefined,
+          email: data.email ? (sanitizeString(data.email.trim()) || data.email.trim()) : undefined,
           status: data.status,
-          phone: data.phone?.trim(),
-          company: data.company?.trim(),
-          roleTitle: data.roleTitle?.trim(),
-          tags: Array.isArray(data.tags) ? data.tags.join(',') : data.tags?.trim(),
-          notes: data.notes?.trim(),
+          phone: data.phone ? sanitizeString(data.phone.trim()) : undefined,
+          company: data.company ? sanitizeString(data.company.trim()) : undefined,
+          roleTitle: data.roleTitle ? sanitizeString(data.roleTitle.trim()) : undefined,
+          tags: Array.isArray(data.tags) 
+            ? data.tags.map(tag => sanitizeString(tag) || tag).join(',')
+            : data.tags ? sanitizeString(data.tags.trim()) : undefined,
+          notes: data.notes ? sanitizeString(data.notes.trim()) : undefined,
           source: data.source,
           lastContactedAt: data.lastContactedAt
         })
