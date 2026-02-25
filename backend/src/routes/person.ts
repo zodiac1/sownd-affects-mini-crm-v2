@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 
 import { PersonRepository } from '../models';
-import { validateIdParam, validatePaginationParams, validateListParams, validatePersonData } from '../middleware/validatePersonRequest';
+import { validateIdParam, validatePaginationParams, validateListParams, validatePersonData, validatePersonUpdateData } from '../middleware/validatePersonRequest';
 import { isError } from '../utils/typeGuards';
 import { MAX_PAGE_SIZE, DEFAULT_PAGE_SIZE, DEFAULT_SORT_ORDER } from '../config/constants';
 
@@ -90,10 +90,10 @@ router.delete('/:id', validateIdParam, async (req: Request, res: Response) => {
  * PUT /api/person/:id
  * Updates an existing person's information
  * @param {number} id - The person's ID
- * @body {PersonCreateRequest} Person data to update
+ * @body {PersonCreateRequest} Person data to update (all fields optional)
  * @returns {object} Success status
  */
-router.put('/:id', validateIdParam, validatePersonData, async (req: Request, res: Response) => {
+router.put('/:id', validateIdParam, validatePersonUpdateData, async (req: Request, res: Response) => {
   const { id } = req.params;
   
   try {

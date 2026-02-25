@@ -9,4 +9,4 @@ export {
   validateTags,
   validateInteger
 } from './fieldValidators';
-export { validateCreatePersonDto } from './personValidator';
+export { validateCreatePersonDto, validateUpdatePersonDto } from './personValidator';

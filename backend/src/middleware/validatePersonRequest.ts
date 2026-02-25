@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
-import { validateCreatePersonDto, validateInteger } from '../utils/validators';
+import { validateCreatePersonDto, validateUpdatePersonDto, validateInteger } from '../utils/validators';
 import { isPositiveInteger, isObject } from '../utils/typeGuards';
 
 /**
- * Middleware to validate person creation/update requests
+ * Middleware to validate person creation requests
  * Validates the request body and responds with errors if invalid
  */
 export const validatePersonData = (req: Request, res: Response, next: NextFunction) => {
@@ -13,6 +13,25 @@ export const validatePersonData = (req: Request, res: Response, next: NextFuncti
   }
 
   const errors = validateCreatePersonDto(req.body);
+  
+  if (errors.length > 0) {
+    return res.status(400).json({ errors });
+  }
+  
+  next();
+};
+
+/**
+ * Middleware to validate person update requests
+ * Validates the request body for updates (all fields optional)
+ */
+export const validatePersonUpdateData = (req: Request, res: Response, next: NextFunction) => {
+  // Type guard: ensure body is an object
+  if (!isObject(req.body)) {
+    return res.status(400).json({ errors: [{ field: 'body', message: 'Request body must be a valid object.' }] });
+  }
+
+  const errors = validateUpdatePersonDto(req.body);
   
   if (errors.length > 0) {
     return res.status(400).json({ errors });
