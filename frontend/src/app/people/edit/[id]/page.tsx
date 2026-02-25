@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { PersonForm } from "@/types";
+import { PersonDto } from "@/types";
 import { personSchema } from "@/types/schemas";
 import { getPersonUrl } from "@/utils/api";
 import { setStorageItem, removeStorageItem, STORAGE_KEYS } from "@/utils/localStorage";
@@ -13,7 +13,7 @@ export default function EditPersonPage() {
   const router = useRouter();
   const params = useParams();
   const id = params?.id as string;
-  const [form, setForm] = useState<PersonForm | null>(null);
+  const [form, setForm] = useState<PersonDto | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(true);
@@ -28,7 +28,9 @@ export default function EditPersonPage() {
       try {
         setLoading(true);
         setError("");
+        console.log('Fetching person with ID:', id, 'URL:', getPersonUrl(id));
         const res = await fetch(getPersonUrl(id));
+        console.log('Response status:', res.status);
         if (!isMounted) return;
         
         if (!res.ok) {
@@ -69,20 +71,8 @@ export default function EditPersonPage() {
     setError("");
     setSuccess("");
     
-    // Ensure all optional fields are strings (never null/undefined) for Zod
-    const safeForm = {
-      ...form,
-      phone: form?.phone ?? "",
-      company: form?.company ?? "",
-      roleTitle: form?.roleTitle ?? "",
-      tags: form?.tags ?? "",
-      notes: form?.notes ?? "",
-      source: form?.source ?? "",
-      lastContactedAt: form?.lastContactedAt ?? "",
-    };
-    
-    // Zod validation handles all field validation
-    const result = personSchema.safeParse(safeForm);
+    // Zod validation handles all field validation and transforms empty strings to undefined
+    const result = personSchema.safeParse(form);
     if (!result.success) {
       setError(result.error.issues[0].message);
       setFetching(false);
@@ -93,7 +83,7 @@ export default function EditPersonPage() {
       const res = await securedFetch(getPersonUrl(id), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form)
+        body: JSON.stringify(result.data)
       });
       
       if (!res.ok) {

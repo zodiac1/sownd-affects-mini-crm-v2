@@ -1,32 +1,13 @@
-// Person entity types
-export type Person = {
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  status: "lead" | "active" | "churned";
-  phone?: string;
-  company?: string;
-  roleTitle?: string;
-  tags?: string;
-  notes?: string;
-  source?: string;
-  lastContactedAt?: string;
-};
+// Import PersonDto from shared dtos folder
+import type { PersonDto } from "../../../dtos/person.dto";
 
-// Form data type for add/edit operations
-export type PersonForm = {
-  firstName: string;
-  lastName: string;
-  email: string;
-  status: "lead" | "active" | "churned";
-  phone?: string;
-  company?: string;
-  roleTitle?: string;
-  tags?: string;
-  notes?: string;
-  source?: string;
-  lastContactedAt?: string;
+// Re-export PersonDto for use by other modules
+export type { PersonDto };
+
+// Person entity type extends PersonDto with database fields (id)
+// Used for data fetched from the API (includes id from database)
+export type Person = PersonDto & {
+  id: number;
 };
 
 // API response types

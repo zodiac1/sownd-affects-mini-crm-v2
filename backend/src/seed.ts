@@ -2,6 +2,14 @@ import { db } from './db';
 import { person } from './schema';
 import { faker } from '@faker-js/faker';
 
+/**
+ * Sanitize phone number to remove any letters and invalid characters
+ * Only keeps: digits, spaces, hyphens, plus signs, parentheses, and periods
+ */
+function sanitizePhoneNumber(phone: string): string {
+  return phone.replace(/[^\d\s\-\+\(\)\.]/g, '').trim() || '555-0100';
+}
+
 async function seed() {
   const generatedEmails = new Set<string>();
 
@@ -19,7 +27,7 @@ async function seed() {
       email,
       status: faker.helpers.arrayElement(['lead', 'active', 'churned']),
       createdAt: new Date(faker.date.past()).toISOString(),
-      phone: faker.phone.number(),
+      phone: sanitizePhoneNumber(faker.phone.number()),
       company: faker.company.name(),
       roleTitle: faker.person.jobTitle(),
       tags: faker.helpers.arrayElements(['vip', 'newsletter', 'event', 'partner', 'prospect'], { min: 0, max: 3 }).join(','),

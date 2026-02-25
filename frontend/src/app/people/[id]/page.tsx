@@ -125,7 +125,7 @@ export default function ViewPersonPage() {
           {person.phone && <div><span className="font-semibold text-orange-700">Phone:</span> {safeText(person.phone)}</div>}
           {person.company && <div><span className="font-semibold text-orange-700">Company:</span> {safeText(person.company)}</div>}
           {person.roleTitle && <div><span className="font-semibold text-orange-700">Role Title:</span> {safeText(person.roleTitle)}</div>}
-          {person.tags && <div><span className="font-semibold text-orange-700">Tags:</span> {safeText(person.tags)}</div>}
+          {person.tags && <div><span className="font-semibold text-orange-700">Tags:</span> {safeText(Array.isArray(person.tags) ? person.tags.join(', ') : person.tags)}</div>}
           {person.notes && <div><span className="font-semibold text-orange-700">Notes:</span> <span className="whitespace-pre-wrap">{safeText(person.notes)}</span></div>}
           {person.source && <div><span className="font-semibold text-orange-700">Source:</span> {safeText(person.source)}</div>}
           {person.lastContactedAt && <div><span className="font-semibold text-orange-700">Last Contacted At:</span> {safeText(person.lastContactedAt)}</div>}

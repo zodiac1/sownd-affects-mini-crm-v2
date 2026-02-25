@@ -194,6 +194,7 @@ export const isValidPhone = (value: unknown): boolean => {
   if (!isString(value)) {
     return false;
   }
-  const phoneRegex = /^[\d\s\-\+\(\)]+$/;
+  // Allow digits, spaces, hyphens, plus signs, parentheses, and periods/dots
+  const phoneRegex = /^[\d\s\-\+\(\)\.]+$/;
   return phoneRegex.test(value);
 };

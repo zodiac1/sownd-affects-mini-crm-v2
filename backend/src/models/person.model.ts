@@ -1,4 +1,4 @@
-import type { CreatePersonDto } from '../../../dtos/createPerson.dto';
+import type { PersonDto } from '../../../dtos/person.dto';
 
 /**
  * Person entity type representing a database record
@@ -43,4 +43,4 @@ export interface PersonListResponse {
 /**
  * Person create/update request type
  */
-export type PersonCreateRequest = CreatePersonDto;
+export type PersonCreateRequest = PersonDto;

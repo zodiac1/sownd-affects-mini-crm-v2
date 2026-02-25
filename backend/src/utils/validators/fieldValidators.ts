@@ -4,8 +4,8 @@ import { isString, isNumber, isValidEmail, isValidPhone, isValidIsoDate, isArray
 // Email validation regex - more robust RFC 5322 simplified pattern
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-// Phone number validation regex (flexible international format)
-const PHONE_REGEX = /^[\d\s\-\+\(\)]+$/;
+// Phone number validation regex (flexible international format, allows digits, spaces, hyphens, plus, parentheses, and periods)
+const PHONE_REGEX = /^[\d\s\-\+\(\)\.]+$/;
 
 export const validateEmail = (email: string): ValidationError[] => {
   const errors: ValidationError[] = [];

@@ -1,31 +1,31 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { PersonForm } from "@/types";
+import { PersonDto } from "@/types";
 import { personSchema } from "@/types/schemas";
 import { getPeopleListUrl } from "@/utils/api";
 import { getStorageItem, setStorageItem, removeStorageItem, STORAGE_KEYS } from "@/utils/localStorage";
 import { securedFetch } from "@/utils/csrf";
 import { ErrorAlert, SuccessAlert } from "@/components/UXStates";
 
-const DEFAULT_FORM: PersonForm = {
+const DEFAULT_FORM: PersonDto = {
   firstName: "",
   lastName: "",
   email: "",
   status: "lead",
-  phone: "",
-  company: "",
-  roleTitle: "",
-  tags: "",
-  notes: "",
-  source: "",
-  lastContactedAt: ""
+  phone: undefined,
+  company: undefined,
+  roleTitle: undefined,
+  tags: undefined,
+  notes: undefined,
+  source: undefined,
+  lastContactedAt: undefined
 };
 
 export default function AddPersonPage() {
   const router = useRouter();
-  const [form, setForm] = useState<PersonForm>(() => {
-    return getStorageItem<PersonForm>(STORAGE_KEYS.ADD_PERSON_FORM, DEFAULT_FORM);
+  const [form, setForm] = useState<PersonDto>(() => {
+    return getStorageItem<PersonDto>(STORAGE_KEYS.ADD_PERSON_FORM, DEFAULT_FORM);
   });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -56,7 +56,7 @@ export default function AddPersonPage() {
       const res = await securedFetch(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form)
+        body: JSON.stringify(result.data)
       });
 
       if (!res.ok) {
