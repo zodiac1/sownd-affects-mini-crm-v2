@@ -5,13 +5,7 @@ services:
     ports:
       - "3000:3000"
     environment:
-      NODE_ENV: development
-    env_file:
-      - .env
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    command: npm run dev
+      NODE_ENV: production
     restart: unless-stopped
     depends_on:
       - backend
@@ -23,13 +17,12 @@ services:
     ports:
       - "3001:3001"
     environment:
-      NODE_ENV: development
-    volumes:
-      - ./backend:/backend
-      - backend-data:/backend/data
-      - /backend/node_modules
-    command: sh -c "npx ts-node src/migrate.ts && npx ts-node src/seed.ts && npm run dev"
+      NODE_ENV: production
+      SQLITE_PATH: /backend/data/database.sqlite
+    command: sh -c "npx ts-node src/migrate.ts && npx ts-node src/seed.ts && npm run start"
     restart: unless-stopped
+    volumes:
+      - backend-data:/backend/data
 
 volumes:
   backend-data:
